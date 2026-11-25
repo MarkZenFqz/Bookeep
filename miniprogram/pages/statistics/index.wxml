@@ -1,0 +1,9 @@
+<view class="page statistics-page">
+  <view class="row stats-heading"><view><view class="stats-title">日常的形状</view><view class="stats-caption">每一笔，都是生活的注脚</view></view><picker mode="date" fields="month" value="{{month}}" end="{{today}}" bindchange="changeMonth"><view class="stats-month">{{monthLabel}} ⌄</view></picker></view>
+  <view wx:if="{{error}}" class="error-note">{{error}}</view>
+  <view class="stats-summary card"><view class="muted">本月支出</view><view class="stats-amount money"><text>¥</text>{{summary.expense || '0.00'}}</view><view class="stats-summary-bottom"><view><text class="muted">本月收入</text><view class="money">¥ {{summary.income || '0.00'}}</view></view><view><text class="muted">本月结余</text><view class="money">¥ {{summary.balance || '0.00'}}</view></view></view></view>
+  <view class="stats-metrics"><view class="card"><view class="muted">已记录</view><view class="metric-value money">{{summary.count || 0}}<text>笔</text></view></view><view class="card"><view class="muted">日均支出</view><view class="metric-value money"><text>¥</text>{{dailyAverage}}</view></view></view>
+  <view class="section-title category-heading">钱都花在哪里了</view>
+  <view class="card category-card"><view wx:if="{{!summary.categories.length}}" class="empty">这个月还没有支出<view class="stats-caption">记下第一笔，这里就会有答案</view></view><view wx:for="{{summary.categories}}" wx:key="name" class="category-item"><view class="row"><view><text class="category-dot" style="background: {{item.color}};"></text>{{item.name}}<text class="category-percent">{{item.percent}}%</text></view><text class="money category-amount">¥ {{item.amount}}</text></view><view class="bar-track"><view class="bar-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view></view></view></view>
+  <view class="statistics-note">日均支出按本月已过天数计算；历史月份按整月计算。<view>账单保存在当前设备，清除小程序数据可能丢失。</view></view>
+</view>
