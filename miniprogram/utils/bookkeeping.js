@@ -76,3 +76,23 @@ function decorate(entry) {
   return { ...entry, amount: money(entry.amountCent), sign: entry.type === "income" ? "+" : "−", icon: entry.category.slice(0, 1), color: COLORS[CATEGORIES.indexOf(entry.category)], dateLabel: entry.date.slice(5).replace("-", "/") };
 }
 module.exports = { CATEGORIES, COLORS, today, validDate, toCents, money, validateEntry, loadEntries, addEntries, updateEntry, removeEntry, undoBatch, makeId, summarize, decorate };
+
+// 云模式直接以服务器结果为准，避免设备缓存覆盖其他设备的账单。
+const config = require("../config");
+if (config.cloudEnv && typeof wx !== "undefined" && wx.cloud) {
+  async function call(action, payload = {}) {
+    const response = await wx.cloud.callFunction({ name: config.cloudFunction, data: { action, ...payload } });
+    if (!response.result || !response.result.ok) throw new Error(response.result && response.result.message || "云端账本暂时不可用，请重试");
+    return response.result;
+  }
+  Object.assign(module.exports, {
+    loadEntries: async () => (await call("listEntries")).entries,
+    addEntries: async (drafts, batchId = makeId(), source = "manual") => {
+      await call("addEntries", { entries: drafts.map(validateEntry), batchId, source });
+      return batchId;
+    },
+    updateEntry: async (id, draft) => call("updateEntry", { id, entry: validateEntry(draft) }),
+    removeEntry: async id => call("removeEntry", { id }),
+    undoBatch: async batchId => call("undoBatch", { batchId }),
+  });
+}

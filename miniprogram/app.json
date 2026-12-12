@@ -1,13 +1,14 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/bills/index",
     "pages/statistics/index"
   ],
   "window": {
-    "backgroundColor": "#F8F6F1",
+    "backgroundColor": "#F5F7F6",
     "backgroundTextStyle": "dark",
-    "navigationBarBackgroundColor": "#F8F6F1",
-    "navigationBarTitleText": "一键记账",
+    "navigationBarBackgroundColor": "#F5F7F6",
+    "navigationBarTitleText": "与君记账",
     "navigationBarTextStyle": "black"
   },
   "permission": {
@@ -16,5 +17,31 @@
     }
   },
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "tabBar": {
+    "color": "#66776e",
+    "selectedColor": "#245c49",
+    "backgroundColor": "#F5F7F6",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "记账",
+        "iconPath": "assets/tabbar/capture.png",
+        "selectedIconPath": "assets/tabbar/capture-active.png"
+      },
+      {
+        "pagePath": "pages/bills/index",
+        "text": "账单",
+        "iconPath": "assets/tabbar/bills.png",
+        "selectedIconPath": "assets/tabbar/bills-active.png"
+      },
+      {
+        "pagePath": "pages/statistics/index",
+        "text": "统计",
+        "iconPath": "assets/tabbar/stats.png",
+        "selectedIconPath": "assets/tabbar/stats-active.png"
+      }
+    ]
+  }
 }

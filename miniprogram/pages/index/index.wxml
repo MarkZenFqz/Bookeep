@@ -1,50 +1,47 @@
-<view class="page">
-  <view class="brand row">
-    <view><view class="brand-title">一键记账<text class="brand-dot">.</text></view><view class="brand-caption">把生活，说进账本</view></view>
-    <view class="brand-stamp">日常有数<view class="stamp-line"></view>心中有底</view>
+<view class="page capture-page">
+  <view class="spending-card">
+    <view class="row spending-heading">
+      <text class="section-title">消费建议</text>
+      <text class="spending-month">本月</text>
+    </view>
+    <view wx:if="{{spendingTip}}" class="spending-total">
+      <text>支出</text><text class="money">¥ {{monthExpense}}</text>
+    </view>
+    <view class="spending-tip">{{spendingTip || '暂无消费建议'}}</view>
   </view>
-  <view class="mode-note">{{cloudReady ? '账单保存在本机 · 暂未提供云备份' : '本地体验 · 可手动记账，语音服务待连接'}}</view>
-  <view class="summary-card">
-    <view class="row"><text class="summary-label">本月支出</text><picker mode="date" fields="month" value="{{month}}" end="{{today}}" bindchange="changeMonth"><view class="month-pill">{{monthLabel}}⌄</view></picker></view>
-    <view class="summary-amount money"><text class="currency">¥</text>{{summary.expense || '0.00'}}</view>
-    <view class="summary-bottom row"><view><text class="summary-label">收入</text><text class="summary-value money">¥ {{summary.income || '0.00'}}</text></view><view><text class="summary-label">结余</text><text class="summary-value money">¥ {{summary.balance || '0.00'}}</text></view><button class="summary-arrow" bindtap="openStatistics" aria-label="查看月度统计">↗</button></view>
-    <view class="card-decoration"></view>
+
+  <view class="recent-section">
+    <scroll-view class="recent-list {{recentRecords.length ? 'card' : ''}}" scroll-y="{{recentRecords.length > 3}}" style="height: {{recentRecords.length > 3 ? 240 : (recentRecords.length || 1) * 80}}rpx;">
+      <view wx:if="{{!recentRecords.length}}" class="recent-empty">暂无近期账单</view>
+      <view wx:for="{{recentRecords}}" wx:key="id" class="recent-row row">
+        <text class="recent-date">{{item.dateLabel}}</text>
+        <text class="recent-description">{{item.description}}</text>
+        <text class="money recent-amount {{item.type === 'income' ? 'income' : ''}}">{{item.sign}}{{item.amount}}</text>
+      </view>
+    </scroll-view>
   </view>
-  <view class="voice-area">
-    <view class="voice-eyebrow">{{status === 'recording' ? '正在聆听 · ' + seconds + ' 秒' : status === 'processing' ? '正在整理你的账单' : status === 'starting' ? '准备麦克风…' : '让记账，像说话一样简单'}}</view>
-    <button class="voice-button {{status === 'recording' ? 'is-recording' : ''}} {{status === 'processing' ? 'is-processing' : ''}}" bindtap="toggleRecording" disabled="{{status === 'processing' || status === 'starting'}}" aria-label="{{status === 'recording' ? '结束录音并记账' : '开始语音记账'}}">
-      <view wx:if="{{status === 'recording'}}" class="recording-bars"><view></view><view></view><view></view><view></view><view></view></view>
-      <view wx:elif="{{status === 'processing'}}" class="processing-dots">···</view>
-      <view wx:else class="mic"><view class="mic-head"></view><view class="mic-body"></view><view class="mic-foot"></view></view>
-    </button>
-    <view class="voice-title">{{status === 'recording' ? '说完了，再点一下' : status === 'processing' ? '稍等，马上记好' : '点一下，说一笔'}}</view>
-    <view class="voice-subtitle">{{status === 'recording' ? '最长 30 秒，结束后自动记账' : '金额、分类、日期，帮你一起整理'}}</view>
-    <button class="example-chip" bindtap="tryExample" disabled="{{status !== 'idle'}}">试试说：<text>“吃火锅120元”</text> ↗</button>
-  </view>
-  <view wx:if="{{error}}" class="error-note">{{error}}</view>
-  <view wx:if="{{successMessage}}" class="success-note row"><text>✓ {{successMessage}}</text><button wx:if="{{lastBatchId}}" class="text-button" bindtap="undoLast">撤销</button></view>
-  <view wx:if="{{transcript}}" class="transcript">识别文字：{{transcript}}</view>
-  <view wx:if="{{cloudReady}}" class="text-entry card"><input value="{{phrase}}" maxlength="500" placeholder="不方便说话？打字也可以" bindinput="inputPhrase" bindconfirm="submitPhrase" confirm-type="done" disabled="{{status !== 'idle'}}" /><button bindtap="submitPhrase" disabled="{{status !== 'idle'}}">记上 ↗</button></view>
-  <button class="manual-button" bindtap="openManual" disabled="{{status !== 'idle'}}">＋ 手动记一笔</button>
-  <view class="records-header row"><text class="section-title">这个月的日常</text><button class="text-button" bindtap="openStatistics">收支统计 ↗</button></view>
-  <view class="card record-list">
-    <view wx:if="{{!records.length}}" class="empty"><view class="empty-symbol">≋</view><view>还没有记下的日常</view><view class="empty-caption">从一顿饭、一杯咖啡开始吧</view></view>
-    <button wx:for="{{records}}" wx:key="id" class="record row" data-id="{{item.id}}" bindtap="editRecord" disabled="{{status !== 'idle'}}">
-      <view class="record-icon" style="color: {{item.color}};">{{item.icon}}</view>
-      <view class="record-info"><view class="record-description">{{item.description}}</view><view class="record-meta">{{item.category}}<text>·</text>{{item.dateLabel}}<text wx:if="{{item.source !== 'manual'}}">· {{item.source === 'voice' ? '语音' : '文字'}}记账</text></view></view>
-      <view class="record-amount money {{item.type === 'income' ? 'income' : ''}}">{{item.sign}}{{item.amount}}</view>
-    </button>
-  </view>
-  <view class="footer-note">认真生活，轻松记账。</view>
-</view>
-<view wx:if="{{editorVisible}}" class="sheet-mask" bindtap="closeEditor">
-  <view class="editor-sheet" catchtap="noop">
-    <view class="sheet-handle"></view><view class="row"><text class="section-title">{{editorTitle}}</text><button class="close-button" bindtap="closeEditor" aria-label="关闭">×</button></view>
-    <view class="type-switch"><button class="{{editor.type === 'expense' ? 'selected' : ''}}" data-type="expense" bindtap="selectType">支出</button><button class="{{editor.type === 'income' ? 'selected' : ''}}" data-type="income" bindtap="selectType">收入</button></view>
-    <view class="amount-field money"><text>¥</text><input type="digit" placeholder="0.00" value="{{editor.amount}}" data-field="amount" bindinput="updateField" maxlength="11" /></view>
-    <view class="editor-field row"><text>说明</text><input placeholder="这一笔花在哪里？" value="{{editor.description}}" maxlength="60" data-field="description" bindinput="updateField" /></view>
-    <view class="editor-field row"><text>分类</text><picker range="{{categories}}" value="{{categoryIndex}}" bindchange="selectCategory"><view>{{editor.category}} ›</view></picker></view>
-    <view class="editor-field row"><text>日期</text><picker mode="date" start="2000-01-01" end="{{today}}" value="{{editor.date}}" data-field="date" bindchange="updateField"><view>{{editor.date}} ›</view></picker></view>
-    <button class="primary" bindtap="saveEditor">保存账单</button><button wx:if="{{editorId}}" class="delete-button" bindtap="deleteRecord">删除这笔账单</button>
+
+  <view class="capture-actions">
+    <view wx:if="{{error}}" class="error-note">{{error}}</view>
+    <view wx:if="{{successMessage}}" class="success-note row"><text>✓ {{successMessage}}</text><button wx:if="{{lastBatchId}}" class="text-button" bindtap="undoLast">撤销</button></view>
+    <view wx:if="{{transcript}}" class="transcript">识别文字：{{transcript}}</view>
+    <view wx:if="{{cloudReady && (textEntryOpen || phrase)}}" class="text-entry card"><input focus="{{focusPhrase}}" value="{{phrase}}" maxlength="500" placeholder="输入一笔收支" bindinput="inputPhrase" bindblur="blurPhrase" bindconfirm="submitPhrase" confirm-type="done" disabled="{{status !== 'idle'}}" /><button bindtap="submitPhrase" disabled="{{status !== 'idle'}}">记账</button></view>
+    <view wx:if="{{cloudReady}}" class="capture-alternatives">
+      <button class="capture-option" bindtap="openTextEntry" disabled="{{status !== 'idle'}}">文字记账</button>
+      <button class="capture-option" bindtap="openManual" disabled="{{status !== 'idle'}}">手动记账</button>
+    </view>
+    <button wx:else class="primary" bindtap="openManual">手动记账</button>
+    <view wx:if="{{cloudReady}}" class="voice-area">
+      <button class="voice-button {{status === 'recording' ? 'is-recording' : ''}} {{status === 'processing' ? 'is-processing' : ''}}" bindtouchstart="startVoiceHold" bindtouchend="endVoiceHold" bindtouchcancel="cancelRecording" disabled="{{status === 'processing'}}" aria-label="{{status === 'recording' ? '松手完成录音' : '按住说话'}}">
+        <view wx:if="{{status === 'recording'}}" class="recording-bars"><view></view><view></view><view></view><view></view><view></view></view>
+        <view wx:elif="{{status === 'processing'}}" class="processing-dots">···</view>
+        <view wx:else class="mic"><view class="mic-head"></view><view class="mic-body"></view><view class="mic-foot"></view></view>
+        <view>
+          <view class="voice-title">{{status === 'recording' ? '松手完成 · ' + seconds + ' 秒' : status === 'processing' ? '正在记账…' : '语音记账'}}</view>
+          <view wx:if="{{status === 'idle'}}" class="voice-hint">如：吃饭200</view>
+        </view>
+      </button>
+    </view>
   </view>
 </view>
+<include src="./editor.wxml" />

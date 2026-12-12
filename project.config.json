@@ -44,8 +44,8 @@
     "swc": false,
     "disableSWC": true
   },
-  "appid": "wxc395f2d2608f8050",
-  "projectname": "一键记账",
+  "appid": "wxf24b6ab37d9d6fbd",
+  "projectname": "与君记账",
   "libVersion": "2.20.1",
   "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
   "condition": {

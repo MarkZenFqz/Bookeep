@@ -1,0 +1,16 @@
+<view class="page month-page">
+  <view class="row month-heading">
+    <text class="month-title">账单</text>
+    <picker mode="date" fields="month" value="{{month}}" end="{{today}}" bindchange="changeMonth"><view class="month-selector picker-label"><text>{{monthLabel}}</text><view class="chevron chevron-down" aria-hidden="true"></view></view></picker>
+  </view>
+  <view wx:if="{{error}}" class="error-note">{{error}}</view>
+  <view class="card record-list">
+    <view wx:if="{{!records.length}}" class="empty">暂无账单</view>
+    <button wx:for="{{records}}" wx:key="id" class="record row" data-id="{{item.id}}" bindtap="editRecord" disabled="{{status !== 'idle'}}">
+      <view class="record-icon" style="color: {{item.color}};">{{item.icon}}</view>
+      <view class="record-info"><view class="record-description">{{item.description}}</view><view class="record-meta">{{item.category}}<text>·</text>{{item.dateLabel}}<text wx:if="{{item.source !== 'manual'}}">· {{item.source === 'voice' ? '语音' : '文字'}}记账</text></view></view>
+      <view class="record-amount money {{item.type === 'income' ? 'income' : ''}}">{{item.sign}}{{item.amount}}</view>
+    </button>
+  </view>
+</view>
+<include src="../index/editor.wxml" />

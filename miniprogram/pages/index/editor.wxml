@@ -1,0 +1,11 @@
+<view wx:if="{{editorVisible}}" class="sheet-mask" bindtap="closeEditor">
+  <view class="editor-sheet" catchtap="noop">
+    <view class="sheet-handle"></view><view class="row"><text class="section-title">{{editorTitle}}</text><button class="close-button" bindtap="closeEditor" aria-label="关闭">×</button></view>
+    <view class="type-switch"><button class="{{editor.type === 'expense' ? 'selected' : ''}}" data-type="expense" bindtap="selectType">支出</button><button class="{{editor.type === 'income' ? 'selected' : ''}}" data-type="income" bindtap="selectType">收入</button></view>
+    <view class="amount-field money"><text>¥</text><input type="digit" placeholder="0.00" value="{{editor.amount}}" data-field="amount" bindinput="updateField" maxlength="11" /></view>
+    <view class="editor-field row"><text>说明</text><input placeholder="这一笔花在哪里？" value="{{editor.description}}" maxlength="60" data-field="description" bindinput="updateField" /></view>
+    <view class="editor-field row"><text>分类</text><picker range="{{categories}}" value="{{categoryIndex}}" bindchange="selectCategory"><view class="picker-label"><text>{{editor.category}}</text><view class="chevron chevron-right" aria-hidden="true"></view></view></picker></view>
+    <view class="editor-field row"><text>日期</text><picker mode="date" start="2000-01-01" end="{{today}}" value="{{editor.date}}" data-field="date" bindchange="updateField"><view class="picker-label"><text>{{editor.date}}</text><view class="chevron chevron-right" aria-hidden="true"></view></view></picker></view>
+    <button class="primary" bindtap="saveEditor">保存账单</button><button wx:if="{{editorId}}" class="delete-button" bindtap="deleteRecord">删除这笔账单</button>
+  </view>
+</view>
